@@ -7,6 +7,7 @@ import (
 
 	"ibuddy/internal/middleware"
 	"ibuddy/internal/profiles"
+	"ibuddy/internal/users"
 )
 
 type updateProfileRequest struct {
@@ -42,6 +43,7 @@ func UpdateMyProfile(svc *profiles.Service) http.HandlerFunc {
 
 		p, err := svc.UpdateMyProfile(r.Context(), profiles.UpdateInput{
 			UserID:      claims.UserID,
+			Role:        users.Role(claims.Role),
 			DisplayName: req.DisplayName,
 			Bio:         req.Bio,
 			City:        req.City,
