@@ -4,9 +4,11 @@ import (
 	"log"
 	"net/http"
 
+	"ibuddy/internal/auth"
 	"ibuddy/internal/config"
 	"ibuddy/internal/database"
 	"ibuddy/internal/server"
+	"ibuddy/internal/users"
 )
 
 func main() {
@@ -21,7 +23,11 @@ func main() {
 	}
 	defer db.Close()
 
-	srv := server.New(db)
+	usersRepo := users.NewRepository(db)
+	tokens := auth.NewTokenIssuer(cfg.JWTSecret)
+	authService := auth.NewService(usersRepo, tokens)
+
+	srv := server.New(db, authService, tokens, usersRepo)
 
 	log.Printf("iBuddy API listening on :%s", cfg.Port)
 	if err := http.ListenAndServe(":"+cfg.Port, srv); err != nil {
