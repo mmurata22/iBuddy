@@ -4,47 +4,42 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestInMemory_SetGetDelete(t *testing.T) {
 	c := NewInMemory()
 	ctx := context.Background()
 
-	if _, ok, _ := c.Get(ctx, "missing"); ok {
-		t.Fatal("expected miss for unseeded key")
-	}
+	_, ok, err := c.Get(ctx, "missing")
+	require.NoError(t, err)
+	assert.False(t, ok, "expected miss for unseeded key")
 
-	if err := c.Set(ctx, "k", []byte("v"), time.Minute); err != nil {
-		t.Fatalf("Set: %v", err)
-	}
+	require.NoError(t, c.Set(ctx, "k", []byte("v"), time.Minute))
 
 	val, ok, err := c.Get(ctx, "k")
-	if err != nil {
-		t.Fatalf("Get: %v", err)
-	}
-	if !ok || string(val) != "v" {
-		t.Fatalf("Get = %q, %v, want %q, true", val, ok, "v")
-	}
+	require.NoError(t, err)
+	require.True(t, ok)
+	assert.Equal(t, "v", string(val))
 
-	if err := c.Delete(ctx, "k"); err != nil {
-		t.Fatalf("Delete: %v", err)
-	}
-	if _, ok, _ := c.Get(ctx, "k"); ok {
-		t.Fatal("expected miss after delete")
-	}
+	require.NoError(t, c.Delete(ctx, "k"))
+
+	_, ok, err = c.Get(ctx, "k")
+	require.NoError(t, err)
+	assert.False(t, ok, "expected miss after delete")
 }
 
 func TestInMemory_ExpiresAfterTTL(t *testing.T) {
 	c := NewInMemory()
 	ctx := context.Background()
 
-	if err := c.Set(ctx, "k", []byte("v"), 20*time.Millisecond); err != nil {
-		t.Fatalf("Set: %v", err)
-	}
+	require.NoError(t, c.Set(ctx, "k", []byte("v"), 20*time.Millisecond))
 
 	time.Sleep(30 * time.Millisecond)
 
-	if _, ok, _ := c.Get(ctx, "k"); ok {
-		t.Fatal("expected key to have expired")
-	}
+	_, ok, err := c.Get(ctx, "k")
+	require.NoError(t, err)
+	assert.False(t, ok, "expected key to have expired")
 }

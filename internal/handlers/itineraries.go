@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -10,6 +11,14 @@ import (
 	"ibuddy/internal/middleware"
 	"ibuddy/internal/users"
 )
+
+// itineraryService is the slice of *itineraries.Service that these handlers
+// need.
+type itineraryService interface {
+	Create(ctx context.Context, in itineraries.CreateItineraryInput) (*itineraries.Itinerary, error)
+	Get(ctx context.Context, id int64) (*itineraries.Itinerary, error)
+	ListByCity(ctx context.Context, city string) ([]itineraries.Itinerary, error)
+}
 
 type stopRequest struct {
 	Name        string `json:"name"`
@@ -41,7 +50,7 @@ type itineraryResponse struct {
 	Stops       []stopResponse `json:"stops,omitempty"`
 }
 
-func CreateItinerary(svc *itineraries.Service) http.HandlerFunc {
+func CreateItinerary(svc itineraryService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		claims, ok := middleware.ClaimsFromContext(r.Context())
 		if !ok {
@@ -85,7 +94,7 @@ func CreateItinerary(svc *itineraries.Service) http.HandlerFunc {
 	}
 }
 
-func GetItinerary(svc *itineraries.Service) http.HandlerFunc {
+func GetItinerary(svc itineraryService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 		if err != nil {
@@ -107,7 +116,7 @@ func GetItinerary(svc *itineraries.Service) http.HandlerFunc {
 	}
 }
 
-func ListItineraries(svc *itineraries.Service) http.HandlerFunc {
+func ListItineraries(svc itineraryService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		city := r.URL.Query().Get("city")
 		if city == "" {

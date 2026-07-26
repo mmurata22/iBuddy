@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -9,6 +10,11 @@ import (
 	"ibuddy/internal/profiles"
 	"ibuddy/internal/users"
 )
+
+// profileUpdater is the slice of *profiles.Service that this handler needs.
+type profileUpdater interface {
+	UpdateMyProfile(ctx context.Context, in profiles.UpdateInput) (*profiles.Profile, error)
+}
 
 type updateProfileRequest struct {
 	DisplayName string   `json:"display_name"`
@@ -27,7 +33,7 @@ type profileResponse struct {
 	Interests   []string `json:"interests"`
 }
 
-func UpdateMyProfile(svc *profiles.Service) http.HandlerFunc {
+func UpdateMyProfile(svc profileUpdater) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		claims, ok := middleware.ClaimsFromContext(r.Context())
 		if !ok {

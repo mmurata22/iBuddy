@@ -31,8 +31,7 @@ func RequireAuth(tokens *auth.TokenIssuer) func(http.Handler) http.Handler {
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), claimsContextKey, claims)
-			next.ServeHTTP(w, r.WithContext(ctx))
+			next.ServeHTTP(w, r.WithContext(WithClaims(r.Context(), claims)))
 		})
 	}
 }
@@ -40,6 +39,13 @@ func RequireAuth(tokens *auth.TokenIssuer) func(http.Handler) http.Handler {
 func ClaimsFromContext(ctx context.Context) (*auth.Claims, bool) {
 	claims, ok := ctx.Value(claimsContextKey).(*auth.Claims)
 	return claims, ok
+}
+
+// WithClaims returns a context carrying claims, as RequireAuth would after
+// successfully validating a token. Exported so handler tests can construct
+// an authenticated request context without a real JWT round-trip.
+func WithClaims(ctx context.Context, claims *auth.Claims) context.Context {
+	return context.WithValue(ctx, claimsContextKey, claims)
 }
 
 func writeUnauthorized(w http.ResponseWriter) {

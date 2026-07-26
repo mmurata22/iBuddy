@@ -1,6 +1,10 @@
 package matching
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestScore(t *testing.T) {
 	tests := []struct {
@@ -69,10 +73,7 @@ func TestScore(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := Score(tt.requester, tt.candidate)
-			if got != tt.want {
-				t.Errorf("Score() = %v, want %v", got, tt.want)
-			}
+			assert.Equal(t, tt.want, Score(tt.requester, tt.candidate))
 		})
 	}
 }
@@ -88,14 +89,11 @@ func TestRank_OrdersByScoreDescending(t *testing.T) {
 
 	ranked := Rank(requester, candidates, 0)
 
-	wantOrder := []int64{2, 1, 3}
-	if len(ranked) != len(wantOrder) {
-		t.Fatalf("got %d suggestions, want %d", len(ranked), len(wantOrder))
-	}
-	for i, id := range wantOrder {
-		if ranked[i].UserID != id {
-			t.Errorf("position %d: got user %d, want %d", i, ranked[i].UserID, id)
-		}
+	require := assert.New(t)
+	if require.Len(ranked, 3) {
+		require.Equal(int64(2), ranked[0].UserID)
+		require.Equal(int64(1), ranked[1].UserID)
+		require.Equal(int64(3), ranked[2].UserID)
 	}
 }
 
@@ -109,9 +107,7 @@ func TestRank_RespectsTopN(t *testing.T) {
 
 	ranked := Rank(requester, candidates, 2)
 
-	if len(ranked) != 2 {
-		t.Fatalf("got %d suggestions, want 2", len(ranked))
-	}
+	assert.Len(t, ranked, 2)
 }
 
 func TestRank_TiesBrokenByUserID(t *testing.T) {
@@ -124,10 +120,9 @@ func TestRank_TiesBrokenByUserID(t *testing.T) {
 
 	ranked := Rank(requester, candidates, 0)
 
-	wantOrder := []int64{3, 5, 8}
-	for i, id := range wantOrder {
-		if ranked[i].UserID != id {
-			t.Errorf("position %d: got user %d, want %d", i, ranked[i].UserID, id)
-		}
+	var ids []int64
+	for _, s := range ranked {
+		ids = append(ids, s.UserID)
 	}
+	assert.Equal(t, []int64{3, 5, 8}, ids)
 }

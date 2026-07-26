@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 
@@ -17,7 +18,14 @@ type suggestionResponse struct {
 
 const defaultSuggestionLimit = 10
 
-func MatchSuggestions(svc *matches.Service) http.HandlerFunc {
+// suggestionService is the slice of *matches.Service that this handler
+// needs - notably, it never sees the Redis cache directly, since that's an
+// implementation detail behind Suggestions.
+type suggestionService interface {
+	Suggestions(ctx context.Context, requesterID int64, topN int) ([]matches.Suggestion, error)
+}
+
+func MatchSuggestions(svc suggestionService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		claims, ok := middleware.ClaimsFromContext(r.Context())
 		if !ok {

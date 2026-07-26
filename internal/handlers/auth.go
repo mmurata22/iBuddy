@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -9,6 +10,13 @@ import (
 	"ibuddy/internal/auth"
 	"ibuddy/internal/users"
 )
+
+// authService is the slice of *auth.Service that the signup/login handlers
+// need.
+type authService interface {
+	Signup(ctx context.Context, in auth.SignupInput) (*auth.Result, error)
+	Login(ctx context.Context, email, password string) (*auth.Result, error)
+}
 
 type signupRequest struct {
 	Email    string `json:"email"`
@@ -34,7 +42,7 @@ type userResponse struct {
 	VerificationStatus string `json:"verification_status"`
 }
 
-func Signup(svc *auth.Service) http.HandlerFunc {
+func Signup(svc authService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req signupRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -75,7 +83,7 @@ func Signup(svc *auth.Service) http.HandlerFunc {
 	}
 }
 
-func Login(svc *auth.Service) http.HandlerFunc {
+func Login(svc authService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req loginRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
