@@ -216,3 +216,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Go
+bin/
+*.exe
+*.exe~
+*.test
+*.out
+
+# Claude Code
+.claude/
+
