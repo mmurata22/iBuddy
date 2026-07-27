@@ -1,0 +1,18 @@
+version: "2"
+
+linters:
+  settings:
+    errcheck:
+      # These are all cases where checking the error has no useful action to
+      # take: a deferred Close/Rollback after the operation already
+      # completed, or an Encode into an http.ResponseWriter after headers
+      # are already sent (a failure there just means the client vanished
+      # mid-response).
+      exclude-functions:
+        - (*database/sql.DB).Close
+        - (*database/sql.Rows).Close
+        - (*database/sql.Tx).Rollback
+        - (*os.File).Close
+        - (*encoding/json.Encoder).Encode
+        - os.Setenv
+        - os.Unsetenv

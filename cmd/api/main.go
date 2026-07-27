@@ -38,7 +38,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("connect redis: %v", err)
 	}
-	defer redisClient.Close()
+	defer func() { _ = redisClient.Close() }()
 
 	redisCache := cache.NewRedisCache(redisClient)
 	loginLimiter := ratelimit.NewRedisLimiter(redisClient, loginRateLimitAttempts, loginRateLimitWindow)
