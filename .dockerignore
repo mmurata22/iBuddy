@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+.env
+*.md
+bin/
+tmp/
+coverage.out
+docker-compose.yml
+nginx/
